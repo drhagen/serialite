@@ -29,6 +29,11 @@ def test_terminal_z():
     assert date_time_serializer.from_data(data) == Success(value)
 
 
+def test_terminal_z_without_time_is_invalid():
+    data = "1969-07-20Z"
+    assert date_time_serializer.from_data(data) == Failure(Errors.one(InvalidDateTimeError(data)))
+
+
 def test_from_data_failure_non_string():
     data = 1969
     assert date_time_serializer.from_data(data) == Failure(Errors.one(ExpectedStringError(data)))
