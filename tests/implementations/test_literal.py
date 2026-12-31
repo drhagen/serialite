@@ -21,6 +21,24 @@ def test_invalid_input():
         _ = literal_serializer.to_data(data)
 
 
+@pytest.mark.parametrize(
+    ("literal", "data"),
+    [(1, True), (0, False), (True, 1), (False, 0), (1.0, True), (False, 0.0)],
+)
+def test_booleans_and_numbers_are_distinct(literal, data):
+    serializer = LiteralSerializer(literal)
+    assert serializer.from_data(data) == Failure(Errors.one(UnknownValueError([literal], data)))
+    with pytest.raises(ValueError):
+        serializer.to_data(data)
+
+
+@pytest.mark.parametrize("data", [True, 1])
+def test_mixed_literals_preserve_input_type(data):
+    serializer = LiteralSerializer(1, True)
+    assert serializer.from_data(data).unwrap() is data
+    assert serializer.to_data(data) is data
+
+
 def test_unknown_value_error_to_data_and_to_string():
     e = UnknownValueError(["none", 1, 2, 3], "invalid")
     assert e.to_data() == {"actual": "invalid", "possibilities": ["none", 1, 2, 3]}
