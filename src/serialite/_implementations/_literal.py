@@ -14,14 +14,22 @@ class LiteralSerializer(Serializer):
     def __init__(self, *possibilities):
         self.possibilities = possibilities
 
+    def _matches(self, value) -> bool:
+        # JSON distinguishes booleans from numbers even though True == 1 and False == 0.
+        is_boolean = isinstance(value, bool)
+        return any(
+            isinstance(option, bool) == is_boolean and option == value
+            for option in self.possibilities
+        )
+
     def from_data(self, data):
-        if data in self.possibilities:
+        if self._matches(data):
             return Success(data)
         else:
             return Failure(Errors.one(UnknownValueError(list(self.possibilities), data)))
 
     def to_data(self, value):
-        if value not in self.possibilities:
+        if not self._matches(value):
             raise ValueError(f"Not one of {list(self.possibilities)!r}: {value!r}")
 
         return value
