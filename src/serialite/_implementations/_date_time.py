@@ -13,14 +13,8 @@ from .._type_errors import ExpectedStringError
 class DateTimeSerializer(Serializer[datetime]):
     def from_data(self, data) -> Result[datetime]:
         if isinstance(data, str):
-            if data.endswith("Z"):
-                # Python does not handle the terminal "Z"
-                # https://github.com/python/cpython/issues/80010
-                sanitized_data = data[:-1] + "+00:00"
-            else:
-                sanitized_data = data
             try:
-                value = datetime.fromisoformat(sanitized_data)
+                value = datetime.fromisoformat(data)
             except ValueError:
                 return Failure(Errors.one(InvalidDateTimeError(data)))
             else:
